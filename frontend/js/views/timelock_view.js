@@ -25,12 +25,14 @@ window.VSTimelock = {
       <h2>时锁队列</h2>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>编号</th><th>提案</th><th>状态</th><th>ETA</th><th>操作</th></tr></thead>
+          <thead><tr><th>编号</th><th>提案</th><th>状态</th><th>ETA</th><th>正式回执</th><th>空桩阻断影子</th><th>操作</th></tr></thead>
           <tbody>
             <tr v-for="r in rows" :key="r.id">
               <td>{{ r.code }}</td><td>{{ r.proposal_id }}</td>
               <td><span class="tag" :class="r.status==='ready'?'ok':(r.status==='queued'?'warn':'')">{{ r.status }}</span></td>
               <td>{{ fmt(r.eta_at) }}</td>
+              <td><span class="tag ok">{{ r.official_receipts || 0 }}</span></td>
+              <td><span class="tag bad" v-if="(r.shadow_blocked_receipts||0)>0">{{ r.shadow_blocked_receipts }} 阻断</span><span v-else>0</span></td>
               <td>
                 <button class="btn ghost" v-if="r.status==='queued'" @click="ready(r.id)">标为可执行</button>
                 <button class="btn ghost" v-if="['queued','ready'].includes(r.status)" @click="cancel(r.id)">取消</button>

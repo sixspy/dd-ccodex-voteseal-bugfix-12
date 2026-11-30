@@ -25,6 +25,13 @@ def dashboard(user=Depends(current_user)):
         queue_queued = c("SELECT COUNT(*) FROM timelock_queue WHERE status='queued'")
         frozen_snaps = c("SELECT COUNT(*) FROM power_snapshots WHERE status='frozen'")
         active_delegates = c("SELECT COUNT(*) FROM delegates WHERE status='active'")
+        # BUGFIX-12：正式回执与空桩阻断影子回执分账，失败不得计入成功回执
+        receipts_official = c(
+            "SELECT COUNT(*) FROM execution_receipts WHERE status='official'"
+        )
+        receipts_shadow = c(
+            "SELECT COUNT(*) FROM execution_receipts WHERE status='shadow_blocked'"
+        )
         return {
             "product": PRODUCT_META["name"],
             "domain": PRODUCT_META["domain"],
@@ -36,7 +43,8 @@ def dashboard(user=Depends(current_user)):
             "proposals_by_status": by_status,
             "timelock_queued": queue_queued,
             "timelock_ready": queue_ready,
-            "receipts": c("SELECT COUNT(*) FROM execution_receipts"),
+            "receipts": receipts_official,
+            "receipts_shadow_blocked": receipts_shadow,
             "vetoes": c("SELECT COUNT(*) FROM veto_records"),
             "open_locks": c("SELECT COUNT(*) FROM resource_locks"),
         }

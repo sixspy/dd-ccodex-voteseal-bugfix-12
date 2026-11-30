@@ -185,6 +185,10 @@ th { color: #8aa0ba; font-weight: 560; }
   background: var(--brass);
   box-shadow: 0 0 0 3px rgba(196,163,90,0.15);
 }
+.tl-dot.dot-blocked {
+  background: var(--bad);
+  box-shadow: 0 0 0 3px rgba(224,154,154,0.18);
+}
 .tl-body {
   background: rgba(0,0,0,0.18);
   border: 1px solid rgba(255,255,255,0.05);

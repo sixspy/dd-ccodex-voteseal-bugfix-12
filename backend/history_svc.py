@@ -20,11 +20,19 @@ def timeline(limit: int = 50, user=Depends(current_user)):
                 (limit,),
             ).fetchall()
         )
+        # BUGFIX-12：影子回执显形为 shadow 阻断事件，正式回执才是 receipt/execute；
+        # 失败桥接不得在时间线伪装成已执行
         receipts = rows_to_list(
             conn.execute(
-                "SELECT code, executed_by AS actor, 'execute' AS action, "
-                "printf('proposal:%s', proposal_id) AS target, tx_digest AS detail, created_at, "
-                "'receipt' AS kind FROM execution_receipts ORDER BY id DESC LIMIT ?",
+                "SELECT code, executed_by AS actor, "
+                "CASE WHEN status='shadow_blocked' THEN 'execute.shadow_blocked' "
+                "ELSE 'execute' END AS action, "
+                "printf('proposal:%s', proposal_id) AS target, "
+                "CASE WHEN status='shadow_blocked' "
+                "THEN printf('l1_rpc HTTP 501 阻断：%s', tx_digest) "
+                "ELSE tx_digest END AS detail, created_at, "
+                "CASE WHEN status='shadow_blocked' THEN 'shadow' ELSE 'receipt' END AS kind "
+                "FROM execution_receipts ORDER BY id DESC LIMIT ?",
                 (limit,),
             ).fetchall()
         )

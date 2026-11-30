@@ -12,11 +12,15 @@ window.VSHistory = {
       <h2>议决时间线</h2>
       <div class="timeline">
         <div class="tl-item" v-for="(r,i) in rows" :key="i">
-          <div class="tl-dot"></div>
+          <div class="tl-dot" :class="{ 'dot-blocked': r.kind==='shadow' }"></div>
           <div class="tl-body">
-            <div class="t">{{ fmt(r.created_at) }} · {{ r.kind }} · {{ r.actor }}</div>
-            <div>{{ r.action }} → {{ r.target }}</div>
-            <div>{{ r.detail }}</div>
+            <div class="t">
+              {{ fmt(r.created_at) }} ·
+              <span :class="r.kind==='shadow' ? 'msg err' : ''">{{ r.kind }}</span>
+              · {{ r.actor }}
+            </div>
+            <div :class="r.kind==='shadow' ? 'msg err' : ''">{{ r.action }} → {{ r.target }}</div>
+            <div :class="r.kind==='shadow' ? 'msg err' : ''">{{ r.detail }}</div>
           </div>
         </div>
       </div>

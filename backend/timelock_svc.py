@@ -13,6 +13,16 @@ from policies import assert_proposal_status, assert_queue_status
 
 router = APIRouter(prefix="/api/timelock", tags=["timelock"])
 
+# BUGFIX-12：时锁条目跨表联查 execution_receipts，把正式/影子回执账带到时锁页，
+# 让失败桥接（shadow_blocked）在队列上有迹可循，不靠页角标颜色表达
+_QUEUE_SELECT = (
+    "SELECT q.*, "
+    "(SELECT COUNT(*) FROM execution_receipts r WHERE r.queue_id=q.id AND r.status='official') "
+    "AS official_receipts, "
+    "(SELECT COUNT(*) FROM execution_receipts r WHERE r.queue_id=q.id AND r.status='shadow_blocked') "
+    "AS shadow_blocked_receipts FROM timelock_queue q"
+)
+
 
 class QueueIn(BaseModel):
     code: str
@@ -23,13 +33,17 @@ class QueueIn(BaseModel):
 @router.get("")
 def list_queue(user=Depends(current_user)):
     with connect() as conn:
-        return rows_to_list(conn.execute("SELECT * FROM timelock_queue ORDER BY id DESC").fetchall())
+        return rows_to_list(
+            conn.execute(f"{_QUEUE_SELECT} ORDER BY q.id DESC").fetchall()
+        )
 
 
 @router.get("/{queue_id}")
 def get_queue(queue_id: int, user=Depends(current_user)):
     with connect() as conn:
-        row = conn.execute("SELECT * FROM timelock_queue WHERE id=?", (queue_id,)).fetchone()
+        row = conn.execute(
+            f"{_QUEUE_SELECT} WHERE q.id=?", (queue_id,)
+        ).fetchone()
         if not row:
             raise HTTPException(404, "时锁条目不存在")
         return row_to_dict(row)

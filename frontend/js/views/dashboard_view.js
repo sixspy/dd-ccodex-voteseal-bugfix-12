@@ -19,7 +19,8 @@ window.VSDashboard = {
         '冻结快照': d.frozen_snapshots,
         '时锁排队': d.timelock_queued,
         '可执行': d.timelock_ready,
-        '执行回执': d.receipts,
+        '执行回执(正式)': d.receipts,
+        '空桩阻断影子': d.receipts_shadow_blocked || 0,
         '否决': d.vetoes,
         '争用锁': d.open_locks
       }" :key="k"><div class="k">{{ k }}</div><div class="v">{{ v }}</div></div>
